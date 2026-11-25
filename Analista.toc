@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# Analista: puntos de mejora de cada jefe, para tu personaje.
+#
+# El análisis lo hace el programa de Analyzer/ fuera del juego, a partir del
+# registro de combate (Logs\WoWCombatLog-*.txt), y lo deja en Data\Report.lua.
+# El addon lo enseña: se carga al entrar o con /reload.
+# ---------------------------------------------------------------------------
+
+## Interface: 16001
+
+## Title: Analista
+## Notes: Puntos de mejora de cada jefe de tus mazmorras y bandas, a partir del registro de combate.|n/analista
+## Author: fsegado
+# 0.x mientras sea una versión de pruebas. El código la lee de aquí (Api.AddOnVersion).
+## Version: 0.1.0
+## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
+
+# Por personaje (posición de la ventana, minimapa, último aviso) y de la
+# cuenta (errores de Lua apuntados, Libs/FranLib/ErrorLog.lua).
+## SavedVariablesPerCharacter: AnalistaChar
+## SavedVariables: AnalistaLog
+
+# Orden de carga: cada módulo usa los que se han cargado antes que él.
+#   Constantes del addon (y lo que FranLib necesita saber de él)
+Core\Constants.lua
+#   Librería común (Libs/FranLib, copia del repositorio FranLib): utilidades,
+#   API del juego, registro de errores (lo antes posible, para que apunte
+#   también los errores al cargar lo demás) y componentes de interfaz
+Libs\FranLib\Config.lua
+Libs\FranLib\Util.lua
+Libs\FranLib\Api.lua
+Libs\FranLib\ErrorLog.lua
+Libs\FranLib\Tooltip.lua
+Libs\FranLib\Checkbox.lua
+Libs\FranLib\MinimapButton.lua
+Libs\FranLib\Panel.lua
+#   El informe que escribe el analizador. Si aún no existe, el juego se salta
+#   la línea y el addon explica qué hacer.
+Data\Report.lua
+#   Datos guardados y lectura del informe
+Core\Storage.lua
+Core\Report.lua
+#   Interfaz: textos, desplazamiento, lista de jefes, detalle y la ventana
+UI\Format.lua
+UI\Scroll.lua
+UI\FightList.lua
+UI\FightDetail.lua
+UI\ReportWindow.lua
+UI\Minimap.lua
+#   Aviso en el chat y comandos (usan todo lo anterior)
+Core\Notice.lua
+Core\Commands.lua

@@ -1,0 +1,22 @@
+# El informe lo escribe el analizador con tus registros: no se sube
+Data/Report.lua
+Data/Report.lua.tmp
+
+# Caché del analizador (resultados de cada registro ya leído)
+Analyzer/cache/
+
+# Pruebas: dependencias de Node y SavedVariables simuladas
+tests/node_modules/
+tests/out/
+Analyzer/node_modules/
+
+# Archivos del sistema
+Thumbs.db
+desktop.ini
+
+# La aplicación de la bandeja se compila con App/build.cmd
+Analista.exe
+App/branding/preview.png
+
+# Copias que hace el editor al guardar una rotación
+Rotations/Backups/

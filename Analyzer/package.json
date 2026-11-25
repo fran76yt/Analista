@@ -1,0 +1,13 @@
+{
+  "name": "analista-analyzer",
+  "private": true,
+  "description": "Analiza los registros de combate de WoW Forever y deja el informe para el addon Analista.",
+  "scripts": {
+    "analyze": "node src/cli.js",
+    "watch": "node src/cli.js --watch",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

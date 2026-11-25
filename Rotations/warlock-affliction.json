@@ -1,0 +1,109 @@
+// Bruja aflicción
+// ===============
+//
+// Rotación con la que Analista compara cada pulsación de una bruja. Lo más
+// cómodo es editarla desde la aplicación (botón Rotaciones): ahí se ve cada
+// regla en palabras, se reordena arrastrando, se importa una lista de
+// SimulationCraft y se prueba con tu último registro antes de guardar.
+// También se puede editar aquí a mano; la aplicación vuelve a analizar sola
+// al guardar este archivo.
+//
+// Cómo se lee
+// -----------
+// En cada pulsación, lo que tocaba es la PRIMERA regla de "priority" que se
+// cumple, de arriba abajo. Una regla se salta si:
+//   * está desactivada ("off": true);
+//   * su hechizo no lo has usado nunca en esa visita (así no se pide lo que
+//     aún no tienes a tu nivel);
+//   * su hechizo está en reutilización ("cooldown");
+//   * no se cumplen sus condiciones ("when").
+//
+// Grupos: las reglas con el mismo "group" valen lo mismo entre sí. Si tocaba
+// una del grupo y lanzaste otra del grupo que también tocaba, está bien: al
+// empezar la pelea da igual qué DoT pones primero si faltan todos.
+//
+// Condiciones (todas las de una regla tienen que cumplirse):
+//   "remainsBelow" / "remainsAbove": 1.5   a su efecto sobre el jefe le
+//                              quedan menos / más de 1,5 s
+//   "missing": true            el jefe no tiene el efecto de este hechizo
+//                              (false: sí lo tiene)
+//   "buff": "clave"            tienes puesto ese efecto (de "auras")
+//   "noBuff": "clave"          no lo tienes
+//   "manaBelow" / "manaAbove": 20          tu maná, en %
+//   "healthBelow" / "healthAbove": 50      tu vida, en %
+//   "targetHealthBelow" / "targetHealthAbove": 25   vida del jefe, en %
+//   "timeToDieAbove" / "timeToDieBelow": 10   segundos de vida que le
+//                              quedan al jefe (para no poner un DoT que no
+//                              llegaría a hacer daño)
+//
+// Hechizos ("spells"): nombre, IDs de todos sus rangos (el nombre cambia con
+// el idioma; el ID no), y si se quiere:
+//   "duration": 18             cuánto dura su efecto sobre el objetivo, en s
+//   "durationById": { "172": 12 }   duración distinta de algún rango
+//   "cooldown": 120            reutilización, en s
+//   "auto": true               se repite solo (la varita): solo cuenta como
+//                              decisión el primer disparo de cada tanda
+//   "simc": ["curse_of_agony"] cómo se llama en SimulationCraft, si no es su
+//                              clave en minúsculas con guiones bajos
+//
+// En las reglas, "why" es el consejo que sale cuando se falla y "note" una
+// nota para quien edita (el importador de SimulationCraft dice ahí de qué
+// línea sale la regla y qué no ha entendido).
+{
+  "name": "Bruja aflicción",
+  "class": "WARLOCK",
+  "patch": "WoW Forever 1.60",
+
+  "spells": {
+    "shadowBolt": { "name": "Descarga de las Sombras", "ids": [686, 695, 705, 1088, 1106, 7641, 11659, 11660, 11661, 25307] },
+    "corruption": { "name": "Corrupción", "ids": [172, 6222, 6223, 7648, 11671, 11672, 25311], "duration": 18, "durationById": { "172": 12, "6222": 15 } },
+    "agony": { "name": "Terror de agonía", "ids": [980, 1014, 6217, 11711, 11712, 11713], "duration": 24, "simc": ["curse_of_agony", "agony"] },
+    "immolate": { "name": "Inmolar", "ids": [348, 707, 1094, 2941, 11665, 11667, 11668, 25309], "duration": 15 },
+    "siphonLife": { "name": "Succionar vida", "ids": [18265, 18879, 18880, 18881], "duration": 30 },
+    "elements": { "name": "Maldición de los Elementos", "ids": [1490, 11721, 11722, 440892], "duration": 300, "simc": ["curse_of_the_elements"] },
+    "lifeTap": { "name": "Transfusión de vida", "ids": [1454, 1455, 1456, 11687, 11688, 11689] },
+    "drainLife": { "name": "Drenar vida", "ids": [689, 699, 709, 7651, 11699, 11700] },
+    "drainSoul": { "name": "Drenar alma", "ids": [1120, 8288, 8289, 11675] },
+    "wand": { "name": "Disparar (varita)", "ids": [5019], "auto": true, "simc": ["shoot", "wand"] }
+  },
+
+  "auras": {
+    "shadowTrance": { "name": "Trance de las Sombras", "ids": [17941], "simc": ["shadow_trance", "nightfall"] }
+  },
+
+  "priority": [
+    { "cast": "shadowBolt", "when": { "buff": "shadowTrance" },
+      "why": "Con Trance de las Sombras la Descarga es instantánea: gástala antes de que se pierda." },
+
+    { "cast": "elements", "group": "debuffs", "when": { "remainsBelow": 2, "timeToDieAbove": 20 },
+      "why": "La Maldición de los Elementos sube el daño de todo el grupo: que no falte." },
+
+    { "cast": "corruption", "group": "debuffs", "when": { "remainsBelow": 1, "timeToDieAbove": 9 },
+      "why": "Renueva Corrupción en cuanto caiga." },
+
+    { "cast": "agony", "group": "debuffs", "when": { "remainsBelow": 1, "timeToDieAbove": 12 },
+      "why": "Renueva Terror de agonía en cuanto caiga." },
+
+    { "cast": "siphonLife", "group": "debuffs", "when": { "remainsBelow": 1, "timeToDieAbove": 15 },
+      "why": "Renueva Succionar vida en cuanto caiga." },
+
+    { "cast": "immolate", "group": "debuffs", "when": { "remainsBelow": 2, "timeToDieAbove": 8 },
+      "why": "Renueva Inmolar cuando le queden menos de 2 s (lo que tarda en lanzarse)." },
+
+    { "cast": "lifeTap", "when": { "manaBelow": 15, "healthAbove": 50 },
+      "why": "Con poco maná y vida de sobra, Transfusión de vida antes que quedarte a cero." },
+
+    { "cast": "drainLife", "when": { "healthBelow": 40 },
+      "why": "Con la vida baja, Drenar vida te cura mientras hace daño." },
+
+    { "cast": "drainSoul", "when": { "targetHealthBelow": 10 }, "off": true,
+      "why": "Con el jefe casi muerto, Drenar alma te da un fragmento de alma.",
+      "note": "Actívala si quieres guardar fragmentos de alma con el jefe casi muerto." },
+
+    { "cast": "shadowBolt", "when": { "manaAbove": 10 },
+      "why": "Con los DoTs puestos y maná, Descarga de las Sombras como relleno." },
+
+    { "cast": "wand",
+      "why": "Sin maná para más, la varita." }
+  ]
+}
