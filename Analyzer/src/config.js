@@ -37,6 +37,11 @@ module.exports = {
   // Peleas que se guardan por personaje (las más recientes).
   MAX_RUNS_PER_CHARACTER: 30,
 
+  // Volver a la misma instancia antes de este tiempo (tras un wipe, a
+  // reparar...) sigue siendo la misma visita. Correr desde el cementerio son
+  // dos o tres minutos; media hora fuera ya suele ser otra ida.
+  RETURN_GAP_SECONDS: 15 * 60,
+
   // Tiempo global de reutilización: lo que ocupa un hechizo instantáneo.
   GCD: 1.5,
 

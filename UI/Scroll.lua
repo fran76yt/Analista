@@ -29,13 +29,18 @@ function methods:ToTop()
     if self.frame.SetVerticalScroll then self.frame:SetVerticalScroll(0) end
 end
 
+-- La plantilla de Blizzard pone la barra fuera del ScrollFrame, pegada a su
+-- borde derecho. Por eso el marco se hace más estrecho que el hueco pedido:
+-- así la barra cae dentro de "width" y no tapa lo que haya a la derecha (el
+-- resumen del jefe, al lado de la lista) ni se sale de la ventana.
 function Scroll.Create(parent, width, height)
+    local inner = width - W.SCROLLBAR
     local frame = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
-    frame:SetSize(width, height)
+    frame:SetSize(inner, height)
     local content = CreateFrame("Frame", nil, frame)
-    content:SetSize(width - W.SCROLLBAR, 1)
+    content:SetSize(inner, 1)
     frame:SetScrollChild(content)
-    local scroll = { frame = frame, content = content, width = width - W.SCROLLBAR }
+    local scroll = { frame = frame, content = content, width = inner }
     for name, fn in pairs(methods) do scroll[name] = fn end
     return scroll
 end
