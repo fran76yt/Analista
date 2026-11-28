@@ -12,6 +12,7 @@ muerto:
   cls        datos de su clase (classes/), o null si no se reconoce
   rotation   rotación con la que se juzgan sus pulsaciones (rotation/), o null
   usedInRun  IDs de hechizos que usó en toda la visita (lanzados o puestos)
+  talents    sus talentos en esa visita (talents/load.js), o null si no se saben
   dead       intervalos en los que estuvo muerto
   own(ev)    si el evento lo hace el personaje
   mine(ev)   si lo hace el personaje o una de sus mascotas
@@ -47,7 +48,7 @@ function spellsUsed(run, guid) {
   return used;
 }
 
-function buildContext({ run, fight, player, pets, cls, rotation, usedInRun }) {
+function buildContext({ run, fight, player, pets, cls, rotation, usedInRun, talents }) {
   return {
     run,
     fight,
@@ -56,6 +57,7 @@ function buildContext({ run, fight, player, pets, cls, rotation, usedInRun }) {
     cls,
     rotation: rotation || null,
     usedInRun,
+    talents: talents || null,
     dead: deadIntervals(fight, player.guid),
     own: (ev) => !!ev.src && ev.src.guid === player.guid,
     mine: (ev) => !!ev.src && (ev.src.guid === player.guid || pets.has(ev.src.guid)),

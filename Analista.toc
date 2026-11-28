@@ -16,9 +16,10 @@
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
 
 # Por personaje (posición de la ventana, minimapa, último aviso) y de la
-# cuenta (errores de Lua apuntados, Libs/FranLib/ErrorLog.lua).
+# cuenta (errores de Lua apuntados, Libs/FranLib/ErrorLog.lua, y el
+# historial de talentos que lee el analizador, Core/Talents.lua).
 ## SavedVariablesPerCharacter: AnalistaChar
-## SavedVariables: AnalistaLog
+## SavedVariables: AnalistaLog, AnalistaTalents
 
 # Orden de carga: cada módulo usa los que se han cargado antes que él.
 #   Constantes del addon (y lo que FranLib necesita saber de él)
@@ -40,6 +41,9 @@ Data\Report.lua
 #   Datos guardados y lectura del informe
 Core\Storage.lua
 Core\Report.lua
+#   Talentos: leerlos del juego y apuntar su historial para el analizador
+Core\TalentsApi.lua
+Core\Talents.lua
 #   Interfaz: textos, desplazamiento, lista de jefes, detalle y la ventana
 UI\Format.lua
 UI\Scroll.lua

@@ -13,9 +13,10 @@ reescribirlo, por eso las reglas se desactivan con "off": true y no con //.
 */
 
 const TOP_ORDER = ["name", "class", "patch"];
-const SECTIONS = ["spells", "auras", "priority"];
+const SECTIONS = ["spells", "auras", "talents", "priority"];
 const SPELL_ORDER = ["name", "ids", "duration", "durationById", "cooldown", "auto", "simc"];
 const AURA_ORDER = ["name", "ids", "simc"];
+const TALENT_ORDER = AURA_ORDER;
 const RULE_ORDER = ["cast", "group", "when", "off"];
 // Los textos largos de una regla van cada uno en su línea.
 const RULE_TEXT_LINES = ["why", "note"];
@@ -80,8 +81,10 @@ function formatRotation(raw, header = "") {
   const sections = [
     INDENT + `"spells": ${formatMap(raw.spells, SPELL_ORDER, 1)}`,
     INDENT + `"auras": ${formatMap(raw.auras, AURA_ORDER, 1)}`,
+    // "talents" es opcional: las rotaciones que no la usan no la llevan.
+    raw.talents && Object.keys(raw.talents).length ? INDENT + `"talents": ${formatMap(raw.talents, TALENT_ORDER, 1)}` : null,
     INDENT + `"priority": ${formatPriority(raw.priority, 1)}`,
-  ];
+  ].filter(Boolean);
   const body = `{\n${simple.join(",\n")},\n\n${sections.join(",\n\n")}\n}\n`;
   return header ? `${header}\n${body}` : body;
 }

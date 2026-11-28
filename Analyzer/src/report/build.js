@@ -9,7 +9,8 @@ Escribe Data/Report.lua con lo que el addon enseña en el juego:
     generated = "2026-11-25 10:30",
     characters = {
       { name = "Avería", full = "Avería-Setentayseis-JcJ-EU", class = "WARLOCK",
-        runs = { { zone, stamp, fights = { { name, stamp, duration, success,
+        runs = { { zone, stamp, talents = { { name, rank, max } } (o nil),
+                   fights = { { name, stamp, duration, success,
                    dps, findings = { { kind, title, detail } }, stats } } } } },
     },
   }
@@ -43,8 +44,13 @@ function fightForGame(f) {
   };
 }
 
+// Los talentos van sin ID: el addon solo los enseña.
+function talentsForGame(talents) {
+  return talents ? talents.map(({ name, rank, max }) => ({ name, rank, max })) : undefined;
+}
+
 function runForGame(r) {
-  return { zone: r.zone, stamp: r.stamp, fights: r.fights.map(fightForGame) };
+  return { zone: r.zone, stamp: r.stamp, talents: talentsForGame(r.talents), fights: r.fights.map(fightForGame) };
 }
 
 // warnings: problemas que conviene que se vean (rotaciones con errores).

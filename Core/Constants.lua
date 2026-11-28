@@ -53,6 +53,12 @@ Const.KINDS = {
 Const.KIND_ICON_SIZE = 14
 Const.KIND_ORDER = { "bad", "warn", "info", "good" }
 
+-- Historial de talentos (Core/Talents.lua).
+Const.TALENTS = {
+    DELAY = 2,          -- segundos tras el último cambio antes de apuntarlos
+    MAX_ENTRIES = 100,  -- entradas que se guardan por personaje (las últimas)
+}
+
 -- Ventana del informe.
 Const.WINDOW = {
     NAME = "AnalistaWindow",

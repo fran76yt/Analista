@@ -10,12 +10,16 @@ puede guardar en la caché y juntar con el de otros registros.
 Las pulsaciones se juzgan con la rotación de la clase (Rotations/*.json):
 se elige una por visita, la que más hechizos comparte con lo que se usó.
 Las rotaciones con errores no se usan y sus errores van en "warnings".
+Los talentos de cada visita salen del historial que apunta el addon
+(talents/): las reglas que dependen de un talento los miran, y la visita
+los lleva para enseñarlos (null si son de antes de empezar a apuntarlos).
 
   {
     player: { name, full, guid, class },
     warnings: [ "warlock-affliction.json: regla 3: ..." ],
-    runs: [ { zone, stamp, start, fights: [ { name, encounterId, stamp,
-              start, duration, success, findings, stats } ] } ]
+    runs: [ { zone, stamp, start, rotation, talents: [ { id, name, rank, max } ] | null,
+              fights: [ { name, encounterId, stamp, start, duration,
+                          success, findings, stats } ] } ]
   }
 */
 
@@ -26,6 +30,7 @@ const { buildContext, spellsUsed } = require("./model/context");
 const { detectClass } = require("./classes");
 const { runChecks } = require("./checks");
 const { loadRotations, chooseRotation } = require("./rotation/load");
+const { loadTalents, talentsAt } = require("./talents/load");
 
 function castIds(events, guid) {
   const ids = new Set();
@@ -48,20 +53,20 @@ function analyzeFight(run, fight, base) {
   };
 }
 
-function analyzeRun(run, base, rotations) {
+function analyzeRun(run, base, rotations, book) {
   const usedInRun = spellsUsed(run, base.player.guid);
   const rotation = base.cls ? chooseRotation(rotations, base.cls.key, usedInRun) : null;
+  const talents = talentsAt(book, base.player.guid, run.start);
   return {
     zone: run.zone,
     stamp: run.stamp,
     start: run.start,
     rotation: rotation ? rotation.name : null,
-    fights: run.fights.map((fight) => analyzeFight(run, fight, { ...base, rotation, usedInRun })),
+    talents: talents ? talents.list : null,
+    fights: run.fights.map((fight) => analyzeFight(run, fight, { ...base, rotation, usedInRun, talents })),
   };
 }
 
-// Análisis de una lista de eventos (un registro ya leído). Las rotaciones
-// se pueden pasar (las pruebas); si no, se leen de la carpeta Rotations/.
 // Quién escribió el registro y de qué clase es (null si no se sabe).
 function identifyPlayer(events) {
   const player = findPlayer(events);
@@ -69,7 +74,11 @@ function identifyPlayer(events) {
   return { player, cls: detectClass(castIds(events, player.guid)) };
 }
 
-function analyzeEvents(events, { rotations = loadRotations() } = {}) {
+// Análisis de una lista de eventos (un registro ya leído). Las rotaciones y
+// los talentos se pueden pasar (las pruebas, o para leerlos una vez para
+// todos los registros); si no, se leen de Rotations/ y de las
+// SavedVariables del juego.
+function analyzeEvents(events, { rotations = loadRotations(), talents = loadTalents() } = {}) {
   const who = identifyPlayer(events);
   if (!who) return null;
   const { player, cls } = who;
@@ -77,7 +86,7 @@ function analyzeEvents(events, { rotations = loadRotations() } = {}) {
   return {
     player: { name: shortName(player.name), full: player.name, guid: player.guid, class: cls ? cls.key : null },
     warnings: rotations.errors,
-    runs: splitRuns(events).map((run) => analyzeRun(run, base, rotations.rotations)),
+    runs: splitRuns(events).map((run) => analyzeRun(run, base, rotations.rotations, talents)),
   };
 }
 

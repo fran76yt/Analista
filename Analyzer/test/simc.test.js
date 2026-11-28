@@ -18,6 +18,7 @@ const BASE = {
     wand: { name: "Varita", ids: [5019], auto: true, simc: ["shoot"] },
   },
   auras: { shadowTrance: { name: "Trance", ids: [17941], simc: ["nightfall"] } },
+  talents: { wrack: { name: "Arruinar", ids: [1234] } },
   priority: [{ cast: "shadowBolt" }],
 };
 
@@ -53,6 +54,8 @@ test("condiciones con equivalente", () => {
   assert.deepEqual(whenOf("life_tap,if=!(mana.pct>20)"), [{ manaBelow: 20 }], "el no da la vuelta a la comparación");
   assert.deepEqual(whenOf("shadow_bolt,if=buff.nightfall.react"), [{ buff: "shadowTrance" }]);
   assert.deepEqual(whenOf("corruption,if=level<30"), [{ levelBelow: 30 }]);
+  assert.deepEqual(whenOf("corruption,if=talent.wrack.enabled"), [{ talent: "wrack" }]);
+  assert.deepEqual(whenOf("shadow_bolt,if=!talent.wrack"), [{ noTalent: "wrack" }]);
   assert.deepEqual(whenOf("shadow_bolt,if=buff.nightfall.down"), [{ noBuff: "shadowTrance" }]);
   assert.deepEqual(whenOf("shadow_bolt,if=20>mana.pct"), [{ manaBelow: 20 }], "número a la izquierda");
   assert.deepEqual(whenOf("curse_of_agony,if=remains<3&remains<5"), [{ remainsBelow: 3 }], "dos límites: el más estricto");
@@ -81,7 +84,7 @@ test("listas de varios enemigos fuera, las de uno dentro, run_action_list corta"
 test("lo que no se entiende queda desactivado, con el motivo", () => {
   const [talent] = rulesOf("corruption,if=talent.absolute_corruption.enabled");
   assert.equal(talent.off, true);
-  assert.match(talent.note, /no se entiende: talent\.absolute_corruption\.enabled \(depende de un talento\)/);
+  assert.match(talent.note, /no se entiende: talent\.absolute_corruption\.enabled \(talento que no está en la rotación \(absolute_corruption\)\)/);
   const [unknown] = rulesOf("unstable_affliction");
   assert.equal(unknown.off, true);
   assert.equal(unknown.cast, "unstable_affliction");

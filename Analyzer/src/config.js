@@ -29,7 +29,14 @@ module.exports = {
     CACHE: path.join(ANALYZER_DIR, "cache"),
     // Rotaciones editables con las que se juzga cada pulsación.
     ROTATIONS: path.join(ADDON_DIR, "Rotations"),
+    // Cuentas del juego: en <cuenta>/SavedVariables/Analista.lua deja el
+    // addon el historial de talentos (Core/Talents.lua).
+    ACCOUNTS: path.join(GAME_DIR, "WTF", "Account"),
+    SAVED_VARIABLES: "Analista.lua",
   },
+
+  // Variable de las SavedVariables con el historial de talentos.
+  TALENTS_GLOBAL: "AnalistaTalents",
 
   // Variable global que define el informe en el juego.
   REPORT_GLOBAL: "AnalistaData",

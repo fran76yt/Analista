@@ -10,7 +10,8 @@ Data/Report.lua, que el addon enseña en el juego tras un /reload.
   node src/cli.js              analiza una vez y termina
   node src/cli.js --watch      sigue mirando Logs y vuelve a analizar cuando
                                el juego escribe (para dejarlo abierto mientras
-                               se juega) o cuando se edita una rotación
+                               se juega), cuando se edita una rotación o
+                               cuando el juego guarda los talentos
 
 Opciones:
   --logs <carpeta>   otra carpeta de registros (por defecto, la del juego)
@@ -33,6 +34,7 @@ const { buildHistory } = require("./history");
 const { buildReport, writeReport } = require("./report/build");
 const { consoleReporter, jsonReporter } = require("./report/status");
 const { loadRotations } = require("./rotation/load");
+const { loadTalents, savedVariablesDirs } = require("./talents/load");
 const { logFiles } = require("./log/files");
 
 function parseArgs(argv) {
@@ -50,14 +52,16 @@ function parseArgs(argv) {
   return opts;
 }
 
-// Las rotaciones se leen una vez por análisis: así una editada se nota en
-// el siguiente, sin reiniciar.
+// Las rotaciones y los talentos se leen una vez por análisis: así una
+// rotación editada o unos talentos nuevos se notan en el siguiente, sin
+// reiniciar.
 async function analyzeAll(opts) {
   const files = logFiles(opts.logs);
   const rotations = loadRotations();
-  const analyze = (file) => analyzeFile(file, { rotations });
+  const talents = loadTalents();
+  const analyze = (file) => analyzeFile(file, { rotations, talents });
   const analyses = [];
-  for (const file of files) analyses.push(await cached(file, analyze, { enabled: opts.cache }));
+  for (const file of files) analyses.push(await cached(file, analyze, { enabled: opts.cache, extra: talents.fingerprint }));
   const report = buildReport(buildHistory(analyses), new Date(), rotations.errors);
   writeReport(opts.out, report);
   return { files: files.length, report };
@@ -105,6 +109,8 @@ function watch(opts, analyzeAndReport, reporter) {
   const later = () => { clearTimeout(timer); timer = setTimeout(runNow, WATCH_DELAY_MS); };
   fs.watch(opts.logs, (_, name) => { if (name && PATHS.LOG_PATTERN.test(name)) later(); });
   if (fs.existsSync(PATHS.ROTATIONS)) fs.watch(PATHS.ROTATIONS, (_, name) => { if (name && /\.json$/i.test(name)) later(); });
+  // Los talentos: WoW reescribe las SavedVariables al hacer /reload o salir.
+  for (const dir of savedVariablesDirs()) fs.watch(dir, (_, name) => { if (name === PATHS.SAVED_VARIABLES) later(); });
   reporter.watching({ logs: opts.logs });
   return runNow;
 }

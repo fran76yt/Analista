@@ -39,7 +39,8 @@ local REPORT = {
         { name = "Otro", full = "Otro-Reino-EU", runs = { { zone = "Otra", stamp = "2026-11-20 20:00", fights = { bossB } } } },
         { name = "Bruja", full = "Bruja-OtroReino-EU", runs = {} },
         { name = "Bruja", full = "Bruja-Reino-EU", class = "WARLOCK", runs = {
-            { zone = "Castillo de Colmillo Oscuro", stamp = "2026-11-24 22:02", fights = { bossA, bossB } },
+            { zone = "Castillo de Colmillo Oscuro", stamp = "2026-11-24 22:02", fights = { bossA, bossB },
+              talents = { { name = "Corrupción mejorada", rank = 5, max = 5 }, { name = "Supresión", rank = 3, max = 5 } } },
             { zone = "Las Minas de la Muerte", stamp = "2026-11-20 21:00", fights = { bossB } },
         } },
     },
@@ -79,6 +80,13 @@ local win = _G.AnalistaWindow
 check(win and rawget(win, "_shown") == true, "clic: abre el informe")
 check(ns.ReportWindow.Current() == bossA, "y enseña el jefe más reciente")
 check(rawget(win.TitleText, "_text"):find("análisis del 25/11 10:00", 1, true), "el título dice de cuándo es el análisis")
+local function shownText(text)
+    for _, f in ipairs(frames) do
+        local t = rawget(f, "_text")
+        if t and t:find(text, 1, true) and rawget(f, "_shown") ~= false then return true end
+    end
+end
+check(shownText("Corrupción mejorada 5/5  ·  Supresión 3/5"), "el detalle enseña los talentos de la visita")
 
 local function rowFor(fight)
     for _, f in ipairs(frames) do if rawget(f, "fight") == fight and rawget(f, "_OnClick") and rawget(f, "_shown") then return f end end
@@ -113,6 +121,38 @@ SlashCmdList.ANALISTA("minimapa")
 printed = {}
 SlashCmdList.ANALISTA("errores")
 check(hasPrinted("no hay errores apuntados"), "/analista errores")
+
+-- talentos (árbol moderno: C_ClassTalents / C_Traits)
+local GUID = "Player-1-0000000A"
+function UnitGUID(u) if u == "player" then return GUID end end
+local nodes = {
+    { ranksPurchased = 5, maxRanks = 5, activeEntry = { entryID = 11 } },
+    { ranksPurchased = 0, activeRank = 1, maxRanks = 1, activeEntry = { entryID = 12 } },   -- de base, no elegido
+    { ranksPurchased = 2, maxRanks = 3, activeEntry = { entryID = 13 } },
+}
+local spellOfEntry = { [11] = 17810, [12] = 999, [13] = 18094 }
+C_ClassTalents = { GetActiveConfigID = function() return 7 end }
+C_Traits = {
+    GetConfigInfo = function() return { treeIDs = { 1 } } end,
+    GetTreeNodes = function() return { 1, 2, 3 } end,
+    GetNodeInfo = function(_, id) return nodes[id] end,
+    GetEntryInfo = function(_, entryID) return { definitionID = entryID } end,
+    GetDefinitionInfo = function(id) return { spellID = spellOfEntry[id] } end,
+}
+spellnames[17810] = "Corrupción mejorada"
+spellnames[18094] = "Ocaso"
+step("PLAYER_ENTERING_WORLD")
+local history = AnalistaTalents and AnalistaTalents[GUID]
+check(history and #history == 1 and #history[1].talents == 2, "al entrar apunta los talentos elegidos, sin los de base")
+check(history[1].talents[1].name == "Corrupción mejorada" and history[1].talents[1].rank == 5 and history[1].time == 1762200000, "con su nombre, rango y hora")
+step("PLAYER_ENTERING_WORLD")
+check(#history == 1, "si no cambian, no apunta otra entrada")
+nodes[3].ranksPurchased = 3
+step("TRAIT_CONFIG_UPDATED")
+check(#history == 2 and history[2].talents[2].rank == 3, "al cambiarlos, entrada nueva")
+C_Traits.GetConfigInfo = function() error("sin datos aún") end
+step("PLAYER_ENTERING_WORLD")
+check(#history == 2, "si la API falla, no apunta nada ni da error")
 
 check(not hasPrinted("ERROR"), "sin errores de Lua")
 

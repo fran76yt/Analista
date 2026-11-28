@@ -1,7 +1,7 @@
 // La rotación que se está editando.
 //
 // Envuelve el árbol JSON del archivo (ver Json.cs) con lo que el editor
-// necesita: los hechizos, los efectos y la lista de reglas, mover, añadir y
+// necesita: los hechizos, los efectos, los talentos y la lista de reglas, mover, añadir y
 // quitar reglas, y saber si hay cambios sin guardar (se compara con una
 // copia de lo que se abrió o se guardó por última vez).
 //
@@ -48,6 +48,11 @@ namespace Analista.App
         {
             File = file;
             Raw = raw;
+            // Las secciones opcionales se crean ya (vacías) para que mirarlas
+            // no cuente como un cambio sin guardar; al escribir el archivo, el
+            // analizador omite "talents" si está vacía.
+            Json.ObjAt(Raw, "auras");
+            Json.ObjAt(Raw, "talents");
             MarkSaved();
         }
 
@@ -59,6 +64,7 @@ namespace Analista.App
                 { "name", name }, { "class", classKey }, { "patch", "WoW Forever" },
                 { "spells", new Dictionary<string, object>() },
                 { "auras", new Dictionary<string, object>() },
+                { "talents", new Dictionary<string, object>() },
                 { "priority", new List<object>() },
             };
             var doc = new RotationDocument(file, raw);
@@ -85,6 +91,7 @@ namespace Analista.App
 
         public Dictionary<string, object> Spells { get { return Json.ObjAt(Raw, "spells"); } }
         public Dictionary<string, object> Auras { get { return Json.ObjAt(Raw, "auras"); } }
+        public Dictionary<string, object> Talents { get { return Json.ObjAt(Raw, "talents"); } }
 
         public List<object> Rules
         {
@@ -109,6 +116,11 @@ namespace Analista.App
         public string AuraName(string key)
         {
             return EntryName(Auras, key);
+        }
+
+        public string TalentName(string key)
+        {
+            return EntryName(Talents, key);
         }
 
         static string EntryName(Dictionary<string, object> map, string key)

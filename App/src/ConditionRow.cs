@@ -124,7 +124,8 @@ namespace Analista.App
             loading = true;
             if (isNumber) ShowNumber(info, value);
             else if (info.Type == "boolean") ShowYesNo(value);
-            else ShowAuras(value as string);
+            else if (info.Type == "talent") ShowEntries(doc.Talents, doc.TalentName, value as string);
+            else ShowEntries(doc.Auras, doc.AuraName, value as string);
             loading = false;
         }
 
@@ -144,10 +145,11 @@ namespace Analista.App
             KeyedItem.Select(choice, value is bool && !(bool)value ? "no" : "si");
         }
 
-        void ShowAuras(string selected)
+        // Las entradas de una sección (efectos o talentos), por su nombre.
+        void ShowEntries(Dictionary<string, object> entries, Func<string, string> nameOf, string selected)
         {
             choice.Items.Clear();
-            foreach (var kv in doc.Auras) choice.Items.Add(new KeyedItem(kv.Key, doc.AuraName(kv.Key)));
+            foreach (var kv in entries) choice.Items.Add(new KeyedItem(kv.Key, nameOf(kv.Key)));
             KeyedItem.Select(choice, selected);
             if (choice.SelectedIndex < 0 && choice.Items.Count > 0) choice.SelectedIndex = 0;
         }

@@ -43,6 +43,7 @@ const SELF_DOT = new Set(["remains", "dot.remains", "debuff.remains"]);
 const DOT_PREFIX = /^(?:dot|debuff)\.([a-z0-9_]+)\.([a-z_]+)$/;
 const BUFF = /^buff\.([a-z0-9_]+)\.([a-z_]+)$/;
 const COOLDOWN = /^cooldown\.([a-z0-9_]+)\.([a-z_]+)$/;
+const TALENT = /^talent\.([a-z0-9_]+)(?:\.(?:enabled|rank))?$/;
 
 // Para el efecto de un hechizo nombrado: tiene que ser el de la regla (las
 // condiciones de Analista sobre efectos del jefe miran siempre ese).
@@ -68,7 +69,7 @@ function value(name, ctx) {
     const aura = ctx.names.aura(buff[1]);
     return aura ? { kind: "aura", aura } : { reason: `efecto que no está en la rotación (${buff[1]})` };
   }
-  if (/^talent\./.test(name)) return { reason: "depende de un talento" };
+  if (/^talent\./.test(name)) return { reason: "compara el rango de un talento" };
   if (/^variable\./.test(name)) return { reason: "usa una variable de SimulationCraft" };
   return { reason: "no hay nada equivalente" };
 }
@@ -96,6 +97,13 @@ function buffFlag(simcName, prop, ctx) {
   return { reason: `no hay nada equivalente a "${prop}"` };
 }
 
+// talent.x / talent.x.enabled: si tienes ese talento de la rotación.
+function talentFlag(simcName, ctx) {
+  const talent = ctx.names.talent(simcName);
+  if (!talent) return { reason: `talento que no está en la rotación (${simcName})` };
+  return { yes: { cond: "talent", value: talent }, no: { cond: "noTalent", value: talent } };
+}
+
 // Nombre usado como sí/no (ticking, buff.x.up, refreshable...): devuelve el
 // literal cuando es verdad (yes) y cuando no (no), un valor fijo o { reason }.
 function flag(name, ctx) {
@@ -108,6 +116,8 @@ function flag(name, ctx) {
   }
   const self = name.match(SELF_FLAG);
   if (self) return dotFlag(self[1], ctx);
+  const talent = name.match(TALENT);
+  if (talent) return talentFlag(talent[1], ctx);
   const cd = name.match(COOLDOWN);
   if (cd && ["ready", "up"].includes(cd[2]) && ctx.names.spell(cd[1]) === ctx.cast) {
     // Que esté listo ya lo mira siempre Analista ("cooldown" del hechizo).

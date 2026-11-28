@@ -15,6 +15,7 @@ Devuelve la rotación lista para usar:
   { name, class, patch, file,
     spells: Map(clave -> { key, name, ids, duration, durationById, cooldown, auto }),
     auras:  Map(clave -> { key, name, ids }),
+    talents: Map(clave -> { key, name, ids }),   IDs del hechizo del talento
     rules:  [ { cast, when, why, group } ],   solo las activas
     spellById: Map(ID -> clave), auraById: Map(ID -> clave) }
 */
@@ -61,28 +62,42 @@ function readSpells(file, raw) {
   return spells;
 }
 
-function readAuras(file, raw) {
-  const auras = new Map();
+// "auras" y "talents" tienen la misma forma: nombre, IDs y, si se quiere,
+// nombres de SimulationCraft.
+const NAMED_SECTIONS = {
+  auras: { noun: "el efecto", of: "del efecto" },
+  talents: { noun: "el talento", of: "del talento" },
+};
+
+function readNamed(file, section, raw) {
+  const { noun } = NAMED_SECTIONS[section];
+  const entries = new Map();
   for (const [key, a] of Object.entries(raw || {})) {
-    if (!a || typeof a.name !== "string" || !isIdList(a.ids)) fail(file, `el efecto "${key}" de "auras" necesita "name" e "ids"`);
-    checkSimcNames(file, `el efecto "${key}"`, a.simc);
-    auras.set(key, { key, name: a.name, ids: a.ids });
+    if (!a || typeof a.name !== "string" || !isIdList(a.ids)) fail(file, `${noun} "${key}" de "${section}" necesita "name" e "ids"`);
+    checkSimcNames(file, `${noun} "${key}"`, a.simc);
+    entries.set(key, { key, name: a.name, ids: a.ids });
   }
-  return auras;
+  return entries;
 }
 
-function checkCondition(file, where, auras, name, value) {
+// Las condiciones de tipo "aura" o "talent" nombran una entrada de esa sección.
+const SECTION_OF_TYPE = { aura: "auras", talent: "talents" };
+
+function checkCondition(file, where, named, name, value) {
   const cond = CONDITIONS[name];
   if (!cond) fail(file, `${where}: la condición "${name}" no existe (valen: ${Object.keys(CONDITIONS).join(", ")})`);
   if (cond.type === "number" && typeof value !== "number") fail(file, `${where}: "${name}" tiene que ser un número`);
   if (cond.type === "boolean" && typeof value !== "boolean") fail(file, `${where}: "${name}" tiene que ser true o false`);
-  if (cond.type === "aura" && !auras.has(value)) fail(file, `${where}: "${name}" habla del efecto "${value}", que no está en "auras"`);
+  const section = SECTION_OF_TYPE[cond.type];
+  if (section && !named[section].has(value)) {
+    fail(file, `${where}: "${name}" habla ${NAMED_SECTIONS[section].of} "${value}", que no está en "${section}"`);
+  }
 }
 
-function readRule(file, where, r, spells, auras) {
+function readRule(file, where, r, spells, named) {
   if (!spells.has(r.cast)) fail(file, `${where}: "cast" tiene que ser uno de los hechizos de "spells" (ahora es "${r.cast}")`);
   if (r.when !== undefined && (!r.when || typeof r.when !== "object" || Array.isArray(r.when))) fail(file, `${where}: "when" tiene que ser un objeto con condiciones`);
-  for (const [name, value] of Object.entries(r.when || {})) checkCondition(file, where, auras, name, value);
+  for (const [name, value] of Object.entries(r.when || {})) checkCondition(file, where, named, name, value);
   const needsDuration = NEEDS_DURATION.some((name) => r.when && name in r.when);
   if (needsDuration && !spells.get(r.cast).duration) fail(file, `${where}: para mirar si "${r.cast}" está puesto, su hechizo necesita "duration"`);
   if (r.group !== undefined && typeof r.group !== "string") fail(file, `${where}: "group" tiene que ser un texto`);
@@ -91,14 +106,14 @@ function readRule(file, where, r, spells, auras) {
 
 // La numeración de los errores cuenta también las desactivadas: es la que
 // se ve en el archivo y en el editor.
-function readRules(file, raw, spells, auras) {
+function readRules(file, raw, spells, named) {
   if (!Array.isArray(raw) || raw.length === 0) fail(file, 'falta "priority" (la lista de reglas)');
   const rules = [];
   raw.forEach((r, i) => {
     const where = `regla ${i + 1}`;
     if (!r || typeof r !== "object" || Array.isArray(r)) fail(file, `${where}: tiene que ser un objeto { "cast": ... }`);
     if (r.off === true) return;
-    rules.push(readRule(file, where, r, spells, auras));
+    rules.push(readRule(file, where, r, spells, named));
   });
   if (rules.length === 0) fail(file, "todas las reglas están desactivadas");
   return rules;
@@ -115,11 +130,12 @@ function buildRotation(raw, file) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) fail(file, "no es un objeto JSON { ... }");
   if (typeof raw.name !== "string" || typeof raw.class !== "string") fail(file, 'faltan "name" o "class"');
   const spells = readSpells(file, raw.spells);
-  const auras = readAuras(file, raw.auras);
-  const rules = readRules(file, raw.priority, spells, auras);
+  const auras = readNamed(file, "auras", raw.auras);
+  const talents = readNamed(file, "talents", raw.talents);
+  const rules = readRules(file, raw.priority, spells, { auras, talents });
   return {
     name: raw.name, class: raw.class, patch: raw.patch || "", file,
-    spells, auras, rules, spellById: indexIds(spells), auraById: indexIds(auras),
+    spells, auras, talents, rules, spellById: indexIds(spells), auraById: indexIds(auras),
   };
 }
 

@@ -8,7 +8,9 @@ cuesta; el resultado de cada archivo se guarda en cache/<archivo>.json con
 su tamaño y su fecha, y se reutiliza mientras el archivo no cambie y el
 analizador tampoco: la firma lleva una huella del código de src/ y de las
 rotaciones (Rotations/), así que tocar una comprobación o editar una
-rotación invalida la caché sin tener que acordarse de nada.
+rotación invalida la caché sin tener que acordarse de nada. Quien llama
+puede añadir otra huella ("extra"): la del historial de talentos, que
+cambia el juicio de las visitas sin cambiar el registro.
 
 El registro que se está escribiendo (el de la partida en curso) cambia de
 tamaño, así que siempre se vuelve a leer.
@@ -45,25 +47,25 @@ function cacheFile(logFile, dir) {
   return path.join(dir, path.basename(logFile) + ".json");
 }
 
-function signature(logFile) {
+function signature(logFile, extra) {
   const st = fs.statSync(logFile);
-  return { size: st.size, mtimeMs: st.mtimeMs, analyzer: analyzerFingerprint() };
+  return { size: st.size, mtimeMs: st.mtimeMs, analyzer: analyzerFingerprint(), extra: extra || "" };
 }
 
-const sameSignature = (a, b) => a && b && a.size === b.size && a.mtimeMs === b.mtimeMs && a.analyzer === b.analyzer;
+const sameSignature = (a, b) => a && b && a.size === b.size && a.mtimeMs === b.mtimeMs && a.analyzer === b.analyzer && a.extra === b.extra;
 
-function read(logFile, dir = PATHS.CACHE) {
+function read(logFile, dir, extra) {
   try {
     const saved = JSON.parse(fs.readFileSync(cacheFile(logFile, dir), "utf8"));
-    return sameSignature(saved.signature, signature(logFile)) ? saved.result : undefined;
+    return sameSignature(saved.signature, signature(logFile, extra)) ? saved.result : undefined;
   } catch {
     return undefined;
   }
 }
 
-function write(logFile, result, dir = PATHS.CACHE) {
+function write(logFile, result, dir, extra) {
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(cacheFile(logFile, dir), JSON.stringify({ signature: signature(logFile), result }));
+  fs.writeFileSync(cacheFile(logFile, dir), JSON.stringify({ signature: signature(logFile, extra), result }));
 }
 
 // Lo último que se guardó de un registro, aunque ya no valga (para saber
@@ -77,13 +79,13 @@ function peek(logFile, dir = PATHS.CACHE) {
 }
 
 // El análisis de un registro, de la caché si vale, o hecho ahora con analyze.
-async function cached(logFile, analyze, { dir = PATHS.CACHE, enabled = true } = {}) {
+async function cached(logFile, analyze, { dir = PATHS.CACHE, enabled = true, extra = "" } = {}) {
   if (enabled) {
-    const hit = read(logFile, dir);
+    const hit = read(logFile, dir, extra);
     if (hit !== undefined) return hit;
   }
   const result = await analyze(logFile);
-  if (enabled) write(logFile, result, dir);
+  if (enabled) write(logFile, result, dir, extra);
   return result;
 }
 

@@ -14,12 +14,17 @@ namespace Analista.App
         public string Name;
         public List<object> Ids;
         public int Count;
+        public int Rank;        // talentos: rango puesto (y Max, el máximo); 0 en hechizos y efectos
+        public int Max;
 
         public override string ToString()
         {
             var ids = new List<string>();
             foreach (object id in Ids) ids.Add(id.ToString());
-            return string.Format("{0}   ·   {1} {2}   ·   ID {3}", Name, Count, Count == 1 ? "vez" : "veces", string.Join(", ", ids));
+            string amount = Rank > 0
+                ? string.Format("rango {0}/{1}", Rank, Max)
+                : string.Format("{0} {1}", Count, Count == 1 ? "vez" : "veces");
+            return string.Format("{0}   ·   {1}   ·   ID {2}", Name, amount, string.Join(", ", ids));
         }
 
         public static List<LoggedEntry> ListFrom(object value)
@@ -33,6 +38,8 @@ namespace Analista.App
                     Name = Json.Str(d, "name"),
                     Ids = Json.List(Json.Get(d, "ids")),
                     Count = (int)(Json.Num(d, "count") ?? 0),
+                    Rank = (int)(Json.Num(d, "rank") ?? 0),
+                    Max = (int)(Json.Num(d, "max") ?? 0),
                 });
             }
             return list;

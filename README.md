@@ -45,7 +45,15 @@ Hace falta [Node.js](https://nodejs.org/) 18 o más nuevo. El analizador no tien
 | `/analista errores` | Errores de Lua apuntados (con un número, uno entero; `borrar`, vacía la lista) |
 | `/analista ayuda` | Versión, de cuándo es el informe y los comandos |
 
-La ventana tiene a la izquierda tus visitas (la más nueva arriba) con sus jefes, su DPS y cuántos puntos por mejorar tiene cada uno. A la derecha, el detalle del jefe elegido: los puntos ordenados por importancia (lo que más cuesta, arriba), con sus números y un consejo, y de dónde sale tu daño.
+La ventana tiene a la izquierda tus visitas (la más nueva arriba) con sus jefes, su DPS y cuántos puntos por mejorar tiene cada uno. A la derecha, el detalle del jefe elegido: los puntos ordenados por importancia (lo que más cuesta, arriba), con sus números y un consejo, de dónde sale tu daño y los talentos que llevabas en esa visita.
+
+### Talentos
+
+El registro de combate no dice qué talentos llevas, y no se juega igual con unos que con otros (con Arruinar cambia el relleno, con Ocaso la Descarga se vuelve instantánea...). Por eso el addon los apunta: al entrar en el juego y cada vez que los cambias, guarda la lista con la hora en sus datos de la cuenta (`AnalistaTalents`). El analizador los lee de `WTF\Account\<cuenta>\SavedVariables\Analista.lua` y juzga cada visita con los talentos que llevabas entonces; en el detalle salen al final.
+
+- WoW escribe esos datos al hacer `/reload` o salir del juego. Si cambias de talentos y juegas sin recargar, la visita se juzga con los de antes hasta el siguiente `/reload`; entonces se vuelve a analizar sola.
+- Las visitas de antes de instalar esto no tienen talentos ("Sin apuntar"): las reglas que dependen de un talento se dan por buenas en ellas.
+- Forever usa el árbol de talentos moderno (`C_ClassTalents` / `C_Traits`); se guarda el ID del hechizo de cada talento, que no depende del idioma.
 
 El informe solo enseña al personaje que está jugando. El archivo `Data\Report.lua` lleva los nombres de quienes iban en tu grupo, así que no se sube al repositorio (está en `.gitignore`).
 
@@ -83,7 +91,7 @@ El arranque con Windows es un valor en `HKCU\Software\Microsoft\Windows\CurrentV
 | [`RotationDocument.cs`](App/src/RotationDocument.cs) | La rotación que se edita: reglas, hechizos, cambios sin guardar |
 | [`RuleList.cs`](App/src/RuleList.cs) | Las reglas como tarjetas, que se reordenan arrastrando |
 | [`RuleEditor.cs`](App/src/RuleEditor.cs) | La regla elegida: hechizo, grupo, condiciones ([`ConditionRow.cs`](App/src/ConditionRow.cs)) y consejo |
-| [`SpellsPage.cs`](App/src/SpellsPage.cs) | Hechizos y efectos ([`EntryGrid.cs`](App/src/EntryGrid.cs)), y añadirlos desde el registro ([`PickEntriesDialog.cs`](App/src/PickEntriesDialog.cs)) |
+| [`SpellsPage.cs`](App/src/SpellsPage.cs) | Hechizos, efectos y talentos ([`EntryGrid.cs`](App/src/EntryGrid.cs)), y añadirlos desde el registro o los talentos apuntados ([`PickEntriesDialog.cs`](App/src/PickEntriesDialog.cs)) |
 | [`ImportDialog.cs`](App/src/ImportDialog.cs) | Importar una lista de SimulationCraft |
 | [`TryPage.cs`](App/src/TryPage.cs) | Probar la rotación con el último registro |
 | [`NewRotationDialog.cs`](App/src/NewRotationDialog.cs) | Crear una rotación nueva |
@@ -129,7 +137,7 @@ Las rotaciones están en [`Rotations/`](Rotations), una por clase y especializac
 El botón *Rotaciones* de la aplicación abre un editor visual:
 
 - **Prioridades:** cada regla es una tarjeta con su número, el hechizo y sus condiciones en palabras (*"Cuando a Corrupción le quedan menos de 1 s en el jefe y al jefe le quedan más de 9 s de vida"*). Se reordenan arrastrando o con *Subir* y *Bajar*. A la derecha se edita la elegida: el hechizo, si está activa, su grupo, sus condiciones (cada una con un desplegable de qué se mira y su valor) y el consejo que sale cuando se falla.
-- **Hechizos y efectos:** dos tablas como una hoja de cálculo. *Añadir desde mi último registro* enseña lo que lanzaste en tu último registro de esa clase, con sus IDs y cuántas veces, y añade lo que marques: nadie tiene que saberse los IDs. Si ya había un hechizo con ese nombre, se le suman los rangos nuevos.
+- **Hechizos y efectos:** tres tablas como una hoja de cálculo: hechizos, efectos tuyos y talentos. *Añadir desde mi último registro* enseña lo que lanzaste en tu último registro de esa clase, con sus IDs y cuántas veces, y añade lo que marques: nadie tiene que saberse los IDs. Si ya había un hechizo con ese nombre, se le suman los rangos nuevos. *Añadir de mis talentos* hace lo mismo con los últimos talentos que ha apuntado el addon (ver [Talentos](#talentos)).
 - **Probar:** analiza tu último registro con la rotación tal y como está en el editor, sin guardarla, y la compara con la guardada jefe a jefe (en verde si mejora, en rojo si empeora), con los fallos que más se repiten.
 - **Comprobación al momento:** medio segundo después de cada cambio se mira si la rotación está bien; los errores salen abajo en palabras y la tarjeta de la regla con el error, en rojo.
 - **Guardar** (o Ctrl+S): escribe el archivo y el analizador vuelve a analizar solo. Antes se guarda una copia de lo que había en `Rotations/Backups/` (las 10 últimas de cada una). *Deshacer cambios* vuelve a lo guardado.
@@ -150,12 +158,13 @@ El editor no tiene su propia forma de leer ni de comprobar las rotaciones: se lo
 | `target.health.pct<25`, `target.time_to_die>10` | vida del jefe y lo que le queda |
 | `level<30` | tu nivel |
 | `buff.nightfall.up`, `buff.x.down` | tienes / no tienes el efecto |
+| `talent.wrack.enabled`, `!talent.x` | tienes / no tienes el talento (si está en los talentos de la rotación) |
 | `a` o `b` (con `\|`) | dos reglas seguidas del mismo hechizo |
 | `call_action_list`, `run_action_list` | se meten ahí las acciones de esa lista |
 | `active_enemies>2` | nunca: Analista juzga contra un jefe solo (así se descartan las listas de varios enemigos) |
 
 - **Hechizos:** se reconocen por su nombre en SimulationCraft: la clave del hechizo en minúsculas con guiones bajos (`shadowBolt` = `shadow_bolt`) o los nombres de su campo `simc` (`"agony": "simc": ["curse_of_agony"]`).
-- **Lo que no tiene equivalente** (talentos, variables, hechizos que no están en la rotación, condiciones sobre el efecto de otro hechizo) no se pierde: la regla queda **desactivada**, con la línea original y el motivo en su nota, para arreglarla en el editor.
+- **Lo que no tiene equivalente** (talentos que no están en la rotación, variables, hechizos que no están en ella, condiciones sobre el efecto de otro hechizo) no se pierde: la regla queda **desactivada**, con la línea original y el motivo en su nota, para arreglarla en el editor.
 - **Se omite** lo que no es un hechizo (`auto_attack`, `potion`, `use_items`...) y la lista de antes de la pelea (`precombat`).
 
 Las listas de serie de SimulationCraft son de retail: sirven de punto de partida, pero lo que de verdad encaja con Forever es lo que escriba o adapte la gente que juega ahí.
@@ -181,7 +190,8 @@ El editor guarda cada rotación siempre igual: una regla o un hechizo por línea
 }
 ```
 
-- **Condiciones** (`when`): `remainsBelow`, `remainsAbove`, `missing`, `buff`, `noBuff`, `manaBelow`, `manaAbove`, `healthBelow`, `healthAbove`, `targetHealthBelow`, `targetHealthAbove`, `timeToDieAbove`, `timeToDieBelow`, `levelBelow` y `levelAbove` (tu nivel, del registro). Están en [`rotation/conditions.js`](Analyzer/src/rotation/conditions.js), con su nombre y su frase para el editor; añadir una es añadir una entrada.
+- **Condiciones** (`when`): `remainsBelow`, `remainsAbove`, `missing`, `buff`, `noBuff`, `manaBelow`, `manaAbove`, `healthBelow`, `healthAbove`, `targetHealthBelow`, `targetHealthAbove`, `timeToDieAbove`, `timeToDieBelow`, `levelBelow` y `levelAbove` (tu nivel, del registro), `talent` y `noTalent` (de los de `talents`). Están en [`rotation/conditions.js`](Analyzer/src/rotation/conditions.js), con su nombre y su frase para el editor; añadir una es añadir una entrada.
+- **Talentos** (`talents`, opcional): como los efectos, nombre e IDs (el del hechizo del talento). Las condiciones `talent` y `noTalent` los miran; en una visita sin talentos apuntados se dan por buenas.
 - **Grupos** (`group`): reglas que valen lo mismo entre sí. Si faltan dos DoTs, da igual cuál pongas primero.
 - **Desactivar:** `"off": true` deja la regla escrita pero sin usar. `"note"` es una nota para quien edita.
 - **Comentarios:** las líneas que empiezan por `//` no cuentan, pero el editor solo conserva los de la cabecera.
@@ -199,11 +209,12 @@ La rotación es un modelo: hay momentos en que salirse es lo correcto (moverse, 
 
 1. **Leer** ([`src/log/`](Analyzer/src/log)): cada línea se separa en campos (con cuidado con las comillas y los corchetes) y se convierte en un evento con nombre para cada dato. Forever escribe el formato del registro avanzado de retail (versión 22), con 19 campos de estado de la unidad.
 2. **Quién y cuándo** ([`src/model/`](Analyzer/src/model)): el personaje es el jugador con la marca "mío" (el juego se la pone a quien escribe el registro). Sus mascotas, las unidades suyas de tipo mascota o guardián. El registro se parte en visitas y jefes: una visita va desde que se entra en una instancia hasta que se sale, y volver a la misma poco después (tras un wipe, a reparar) sigue siendo la misma visita; otra instancia, más de 15 minutos fuera o matar otra vez un jefe ya muerto empiezan otra. El jefe en sí es la criatura que más daño recibe.
-3. **Comprobar** ([`src/checks/`](Analyzer/src/checks)): cada comprobación recibe el contexto de la pelea y devuelve puntos de mejora y estadísticas.
-4. **Juntar** ([`src/history.js`](Analyzer/src/history.js)): se juntan las visitas de todos los registros por personaje y se compara cada jefe con las veces anteriores.
-5. **Escribir** ([`src/report/`](Analyzer/src/report)): el informe se pasa a Lua y se escribe en `Data\Report.lua`. Se escribe en un temporal y se renombra al final, para que el juego nunca lo lea a medias.
+3. **Talentos** ([`src/talents/`](Analyzer/src/talents)): se leen las SavedVariables del addon (un lector pequeño del formato Lua en que las guarda WoW) y a cada visita le tocan los talentos que llevabas a esa hora.
+4. **Comprobar** ([`src/checks/`](Analyzer/src/checks)): cada comprobación recibe el contexto de la pelea y devuelve puntos de mejora y estadísticas.
+5. **Juntar** ([`src/history.js`](Analyzer/src/history.js)): se juntan las visitas de todos los registros por personaje y se compara cada jefe con las veces anteriores.
+6. **Escribir** ([`src/report/`](Analyzer/src/report)): el informe se pasa a Lua y se escribe en `Data\Report.lua`. Se escribe en un temporal y se renombra al final, para que el juego nunca lo lea a medias.
 
-Cada registro ya analizado se guarda en `Analyzer\cache\` y no se vuelve a leer mientras no cambien ni el registro ni el código del analizador ([`src/cache.js`](Analyzer/src/cache.js)).
+Cada registro ya analizado se guarda en `Analyzer\cache\` y no se vuelve a leer mientras no cambien el registro, el código del analizador, las rotaciones o el historial de talentos ([`src/cache.js`](Analyzer/src/cache.js)).
 
 ## El addon por dentro
 
@@ -212,7 +223,9 @@ Usa la librería común [FranLib](https://github.com/fran76yt/FranLib), incrusta
 | Archivo | Qué hace |
 |---|---|
 | [`Core/Constants.lua`](Core/Constants.lua) | Textos, colores e iconos de cada nivel, medidas de la ventana |
-| [`Core/Storage.lua`](Core/Storage.lua) | `AnalistaChar`: posición de la ventana, minimapa y la última visita avisada |
+| [`Core/Storage.lua`](Core/Storage.lua) | `AnalistaChar`: posición de la ventana, minimapa y la última visita avisada; `AnalistaTalents`: historial de talentos |
+| [`Core/TalentsApi.lua`](Core/TalentsApi.lua) | Lee tus talentos del árbol moderno del juego (`C_ClassTalents` / `C_Traits`) |
+| [`Core/Talents.lua`](Core/Talents.lua) | Apunta los talentos al entrar y cuando cambian, para el analizador |
 | [`Core/Report.lua`](Core/Report.lua) | Lee el informe y elige el personaje que está jugando (por nombre y, si hay dos iguales, por reino) |
 | [`Core/Notice.lua`](Core/Notice.lua) | Aviso en el chat de un análisis nuevo, una vez |
 | [`Core/Commands.lua`](Core/Commands.lua) | Comandos `/analista` |
@@ -252,7 +265,7 @@ Analista/
 ├── Analista.exe                  la aplicación de la bandeja (se compila con App/build.cmd)
 ├── Analizar.cmd                      sin la aplicación: analiza y sigue mirando en una consola
 ├── Libs/FranLib/                     librería común (copia de FranLib: no se edita aquí)
-├── Core/                             constantes, datos guardados, informe, aviso, comandos
+├── Core/                             constantes, datos guardados, informe, talentos, aviso, comandos
 ├── UI/                               ventana, lista, detalle, minimapa
 ├── Data/Report.lua                   el informe (lo escribe el analizador; no se sube)
 ├── Rotations/                        rotaciones editables (una por clase y especialización;
@@ -277,6 +290,7 @@ Analista/
     │   ├── classes/                  datos de cada clase
     │   ├── rotation/                 rotaciones: leerlas, escribirlas, estado de cada momento y qué tocaba
     │   ├── simc/                     importar listas de SimulationCraft
+    │   ├── talents/                  los talentos que apunta el addon (SavedVariables)
     │   ├── checks/                   una comprobación por archivo
     │   ├── locale/                   textos del juego (motivos de fallo)
     │   ├── report/                   el informe en Lua y el resumen de la consola

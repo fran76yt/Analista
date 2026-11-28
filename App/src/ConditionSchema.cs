@@ -16,7 +16,7 @@ namespace Analista.App
     sealed class ConditionInfo
     {
         public string Key;
-        public string Type;          // "number", "boolean" o "aura"
+        public string Type;          // "number", "boolean", "aura" o "talent"
         public string Unit;          // "s", "%" o ""
         public double Initial;       // con qué número empieza al elegirla
         public string Label;
@@ -77,6 +77,7 @@ namespace Analista.App
             {
                 { "spell", doc.SpellName(Rule.Cast(rule)) },
                 { "aura", doc.AuraName(value as string) },
+                { "talent", doc.TalentName(value as string) },
                 { "value", value is string || value is bool ? value.ToString() : FormatNumber(System.Convert.ToDouble(value)) },
             };
             return Placeholder.Replace(template, m => vars.ContainsKey(m.Groups[1].Value) ? vars[m.Groups[1].Value] : "");

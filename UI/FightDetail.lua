@@ -14,6 +14,8 @@ analizador), y al final de dónde sale el daño.
   ...
   De dónde sale tu daño
       Corrupción  35 %   ...
+  Tus talentos en esta visita
+      Corrupción mejorada 5/5  ·  Supresión 3/5  ·  ...
 
   local detail = ns.FightDetail.Create(parent, width, height)
   detail:Show(run, fight)
@@ -112,8 +114,30 @@ local function fillFinding(b, finding)
 end
 
 --------------------------------------------------------------------------------
--- De dónde sale el daño
+-- Secciones del final: un título y unas líneas (daño, talentos)
 --------------------------------------------------------------------------------
+
+local function newSection(content, width, title)
+    local d = {}
+    d.title = text(content, "GameFontNormal", width)
+    d.title:SetText(title)
+    d.title:SetTextColor(unpack(C.HEADER))
+    d.lines = text(content, "GameFontHighlightSmall", width - DETAIL_INDENT)
+    return d
+end
+
+-- Coloca la sección en y (o la oculta si no hay texto) y devuelve dónde
+-- empieza lo siguiente.
+local function fillSection(d, body, y)
+    d.title:SetShown(body ~= nil)
+    d.lines:SetShown(body ~= nil)
+    if not body then return y end
+    d.title:SetPoint("TOPLEFT", 0, -y)
+    y = y + d.title:GetStringHeight() + 4
+    d.lines:SetText(body)
+    d.lines:SetPoint("TOPLEFT", DETAIL_INDENT, -y)
+    return y + d.lines:GetStringHeight() + W.GAP * 2
+end
 
 local function damageText(fight)
     local spells = fight.stats and fight.stats.topSpells or {}
@@ -125,25 +149,13 @@ local function damageText(fight)
     return table.concat(lines, "\n")
 end
 
-local function newDamage(content, width)
-    local d = {}
-    d.title = text(content, "GameFontNormal", width)
-    d.title:SetText("De dónde sale tu daño")
-    d.title:SetTextColor(unpack(C.HEADER))
-    d.lines = text(content, "GameFontHighlightSmall", width - DETAIL_INDENT)
-    return d
-end
-
-local function fillDamage(d, fight, y)
-    local body = damageText(fight)
-    d.title:SetShown(body ~= nil)
-    d.lines:SetShown(body ~= nil)
-    if not body then return y end
-    d.title:SetPoint("TOPLEFT", 0, -y)
-    y = y + d.title:GetStringHeight() + 4
-    d.lines:SetText(body)
-    d.lines:SetPoint("TOPLEFT", DETAIL_INDENT, -y)
-    return y + d.lines:GetStringHeight()
+-- Los talentos que llevabas en la visita (los apunta el addon; las visitas
+-- de antes de apuntarlos no los tienen).
+local function talentsText(run)
+    if not run.talents then return "Sin apuntar: la visita es de antes de que el addon guardara tus talentos." end
+    local parts = {}
+    for _, t in ipairs(run.talents) do parts[#parts + 1] = ("%s %d/%d"):format(t.name, t.rank, t.max) end
+    return #parts > 0 and table.concat(parts, "  ·  ") or "Ninguno."
 end
 
 --------------------------------------------------------------------------------
@@ -162,8 +174,9 @@ function methods:Show(run, fight)
         b:Show()
         y = y + fillFinding(b, finding) + W.GAP
     end
-    y = fillDamage(self.damage, fight, y + W.GAP)
-    self.scroll:SetContentHeight(y + W.GAP)
+    y = fillSection(self.damage, damageText(fight), y + W.GAP)
+    y = fillSection(self.talents, talentsText(run), y)
+    self.scroll:SetContentHeight(y)
     self.scroll:ToTop()
     self.fight = fight
 end
@@ -172,7 +185,8 @@ function FightDetail.Create(parent, width, height)
     local scroll = ns.Scroll.Create(parent, width, height)
     local detail = { scroll = scroll, pool = {} }
     detail.header = newHeader(scroll.content, scroll.width)
-    detail.damage = newDamage(scroll.content, scroll.width)
+    detail.damage = newSection(scroll.content, scroll.width, "De dónde sale tu daño")
+    detail.talents = newSection(scroll.content, scroll.width, "Tus talentos en esta visita")
     for name, fn in pairs(methods) do detail[name] = fn end
     return detail
 end

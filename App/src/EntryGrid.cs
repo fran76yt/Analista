@@ -1,6 +1,6 @@
-// Una tabla de hechizos o de efectos de la rotación ("spells" o "auras"),
-// editable como una hoja de cálculo: una fila por entrada y una columna por
-// campo. Sirve para las dos con distintas columnas (EntryColumn).
+// Una tabla de hechizos, efectos o talentos de la rotación ("spells", "auras"
+// o "talents"), editable como una hoja de cálculo: una fila por entrada y una
+// columna por campo. Sirve para todas con distintas columnas (EntryColumn).
 //
 // La clave de cada entrada no se edita (las reglas la usan); una entrada
 // nueva la recibe a partir de su nombre. Las listas de números (IDs) y de
@@ -46,12 +46,12 @@ namespace Analista.App
         Func<Dictionary<string, object>> map;
         bool loading;
 
-        public EntryGrid(string title, string noun, EntryColumn[] columns)
+        public EntryGrid(string title, string noun, EntryColumn[] columns, string addFromText)
         {
             this.columns = columns;
             this.noun = noun;
             var caption = new Label { Text = title, Font = EditorStyle.Bold, AutoSize = true, Location = new Point(0, 4) };
-            var fromLog = new Button { Text = "Añadir desde mi último registro…", Width = 220, Height = EditorStyle.ButtonHeight };
+            var fromLog = new Button { Text = addFromText, Width = 220, Height = EditorStyle.ButtonHeight };
             var addEmpty = new Button { Text = "Añadir vacío", Width = 100, Height = EditorStyle.ButtonHeight };
             var remove = new Button { Text = "Quitar", Width = 80, Height = EditorStyle.ButtonHeight };
             var buttons = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = EditorStyle.ButtonHeight + 8, FlowDirection = FlowDirection.LeftToRight };

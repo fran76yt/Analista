@@ -24,6 +24,7 @@ function describeCondition(raw, rule, name, value) {
   return fill(template, {
     spell: nameIn(raw.spells, rule.cast),
     aura: nameIn(raw.auras, value),
+    talent: nameIn(raw.talents, value),
     value: typeof value === "number" ? nf.format(value) : value,
   });
 }

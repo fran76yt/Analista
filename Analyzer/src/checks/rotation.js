@@ -65,7 +65,7 @@ function decide(ctx, rotation, state, known, ev, actualKey) {
 
 // Recorre la pelea y devuelve las decisiones juzgadas.
 function collectDecisions(ctx, rotation) {
-  const state = createState({ fight: ctx.fight, player: ctx.player, rotation });
+  const state = createState({ fight: ctx.fight, player: ctx.player, rotation, talents: ctx.talents });
   const known = knownSpellKeys(rotation, ctx.usedInRun);
   const decisions = [];
   const pending = new Map();   // ID del hechizo -> decisión tomada al empezar a lanzarlo

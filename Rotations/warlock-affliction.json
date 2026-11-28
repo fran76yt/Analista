@@ -37,6 +37,14 @@
 //                              llegaría a hacer daño)
 //   "levelBelow" / "levelAbove": 30   tu nivel (Inmolar deja de compensar
 //                              al 30; Wrack llega al 40)
+//   "talent" / "noTalent": "clave"   tienes / no tienes ese talento (de
+//                              "talents"). Los apunta el addon en el juego;
+//                              en visitas sin talentos apuntados, la regla
+//                              se da por buena
+//
+// Talentos ("talents", opcional): como los efectos, nombre e IDs (el del
+// hechizo del talento). En el editor, "Añadir de mis talentos" los trae de
+// los que ha apuntado el addon.
 //
 // Sigue la guía de nivelación de Aflicción de Mobalytics para Forever
 // (noviembre de 2026): DoTs y Maldición de los Elementos, y de relleno

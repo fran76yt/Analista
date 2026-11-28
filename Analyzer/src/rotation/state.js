@@ -12,7 +12,9 @@ reutilización. Todo sale del registro:
   * tus efectos: las auras que recibes;
   * maná, vida, nivel y vida del jefe: el registro avanzado (cada línea trae
     el estado de una unidad);
-  * reutilización: cuándo lanzaste cada hechizo por última vez.
+  * reutilización: cuándo lanzaste cada hechizo por última vez;
+  * talentos: no cambian en la visita; vienen del historial que apunta el
+    addon (talents/load.js), si lo hay.
 
 El estado se construye recorriendo los eventos en orden (apply), y at(t) da
 una foto del momento t con las preguntas que hacen las condiciones.
@@ -50,7 +52,7 @@ function createTimeline() {
   };
 }
 
-function createState({ fight, player, rotation }) {
+function createState({ fight, player, rotation, talents = null }) {
   const boss = fight.bossGuid;
   const debuffs = new Map();       // clave del hechizo -> historia sobre el jefe
   const myAuras = new Map();       // clave de "auras" -> historia sobre ti
@@ -105,6 +107,8 @@ function createState({ fight, player, rotation }) {
       healthPercent: () => 100 * health,
       targetHealthPercent: () => 100 * targetHealth,
       level: () => level,
+      // null si no se saben los talentos de la visita; si no, si tienes ese.
+      hasTalent: (key) => (talents ? rotation.talents.get(key).ids.some((id) => talents.ranks.get(id) > 0) : null),
       timeToDie: () => (fight.bossDeath ? fight.bossDeath - t : Infinity),
       ready: (key) => {
         const cd = rotation.spells.get(key).cooldown;

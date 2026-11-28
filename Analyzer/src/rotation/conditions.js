@@ -14,15 +14,16 @@ y de esta tabla sale todo lo demás:
 
 Así añadir una condición nueva es añadir una entrada aquí.
 
-  type     qué valor lleva en el archivo, para validarlo ("number", "boolean"
-           o "aura": la clave de una de las "auras" de la rotación)
+  type     qué valor lleva en el archivo, para validarlo ("number", "boolean",
+           "aura": la clave de una de las "auras" de la rotación, o
+           "talent": la de uno de sus "talents")
   label    cómo se llama en el editor
   unit     unidad del número ("s", "%" o ninguna), para el editor
   initial  número con el que empieza en el editor al elegirla (si no se
            pone, el de su unidad: ver tool/schema.js)
   phrase   cómo se lee en una frase; {spell} es el hechizo de la regla,
-           {value} el número y {aura} el efecto. Las de "boolean" llevan
-           además phraseFalse, para cuando valen false
+           {value} el número, {aura} el efecto y {talent} el talento. Las de
+           "boolean" llevan además phraseFalse, para cuando valen false
   check    la función
 */
 
@@ -104,6 +105,18 @@ const CONDITIONS = {
     type: "number", initial: 30, label: "Tu nivel es mayor que",
     phrase: "tu nivel es mayor que {value}",
     check: (st, rule, v) => st.level() === null || st.level() > v,
+  },
+  // Talentos: los apunta el addon en el juego. En una visita de antes de
+  // apuntarlos no se saben, y la regla se da por buena (como el nivel).
+  talent: {
+    type: "talent", label: "Tienes el talento",
+    phrase: "tienes el talento {talent}",
+    check: (st, rule, v) => st.hasTalent(v) !== false,
+  },
+  noTalent: {
+    type: "talent", label: "No tienes el talento",
+    phrase: "no tienes el talento {talent}",
+    check: (st, rule, v) => st.hasTalent(v) !== true,
   },
 };
 
