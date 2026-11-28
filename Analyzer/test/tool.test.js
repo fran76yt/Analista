@@ -84,4 +84,13 @@ test("el esquema para el editor sale de la tabla de condiciones", () => {
   assert.equal(remains.needsDuration, true);
   assert.equal(remains.unit, "s");
   assert.ok(conds.find((c) => c.key === "missing").phraseFalse);
+  const initial = (key) => conds.find((c) => c.key === key).initial;
+  assert.deepEqual([initial("remainsBelow"), initial("manaBelow"), initial("levelBelow"), initial("buff")], [2, 20, 30, null]);
+});
+
+test("nivel: se mira el del registro y, si no lo trae, la regla vale", () => {
+  const { conditionsMet } = require("../src/rotation/conditions");
+  const rule = { cast: "bolt", when: { levelBelow: 30 } };
+  const at = (level) => ({ level: () => level });
+  assert.deepEqual([conditionsMet(at(20), rule), conditionsMet(at(30), rule), conditionsMet(at(null), rule)], [true, false, true]);
 });

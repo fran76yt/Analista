@@ -23,6 +23,7 @@ const BELOW_ABOVE = {
   health: ["healthBelow", "healthAbove"],
   targetHealth: ["targetHealthBelow", "targetHealthAbove"],
   ttd: ["timeToDieBelow", "timeToDieAbove"],
+  level: ["levelBelow", "levelAbove"],
   remains: ["remainsBelow", "remainsAbove"],
 };
 

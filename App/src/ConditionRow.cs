@@ -47,8 +47,6 @@ namespace Analista.App
     sealed class ConditionRow : Panel
     {
         public const int RowHeight = 32;
-        const double DefaultSeconds = 2;
-        const double DefaultPercent = 20;
 
         public event Action Changed;
         public event Action<ConditionRow> RemoveClicked;
@@ -133,9 +131,9 @@ namespace Analista.App
         void ShowNumber(ConditionInfo info, object value)
         {
             double n = value != null && !(value is string) && !(value is bool)
-                ? Convert.ToDouble(value) : info.Unit == "%" ? DefaultPercent : DefaultSeconds;
+                ? Convert.ToDouble(value) : info.Initial;
             number.Value = (decimal)Math.Max(0, Math.Min(n, (double)number.Maximum));
-            unit.Text = info.Unit == "%" ? "%" : "s";
+            unit.Text = info.Unit;
         }
 
         void ShowYesNo(object value)

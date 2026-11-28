@@ -14,7 +14,7 @@ descartan solas y las de un objetivo quedan.
 Tipos de valor que devuelve value():
 
   { const: n }                       un número fijo
-  { kind: "mana" | "health" | "targetHealth" | "ttd" }
+  { kind: "mana" | "health" | "targetHealth" | "ttd" | "level" }
   { kind: "remains" }                lo que le queda al efecto del hechizo
                                      de la regla sobre el jefe
   { kind: "aura", aura }             un efecto tuyo (buff), por su clave
@@ -36,6 +36,7 @@ const SIMPLE = {
   "health.pct": "health", "health.percent": "health",
   "target.health.pct": "targetHealth", "target.health.percent": "targetHealth",
   "target.time_to_die": "ttd", time_to_die: "ttd", fight_remains: "ttd", "target.fight_remains": "ttd",
+  level: "level",
 };
 
 const SELF_DOT = new Set(["remains", "dot.remains", "debuff.remains"]);

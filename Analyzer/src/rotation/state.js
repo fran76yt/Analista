@@ -10,8 +10,8 @@ reutilización. Todo sale del registro:
   * efectos sobre el jefe: SPELL_AURA_APPLIED / REFRESH los ponen con la
     duración de la rotación (la del rango, si cambia); REMOVED los quita;
   * tus efectos: las auras que recibes;
-  * maná, vida y vida del jefe: el registro avanzado (cada línea trae el
-    estado de una unidad);
+  * maná, vida, nivel y vida del jefe: el registro avanzado (cada línea trae
+    el estado de una unidad);
   * reutilización: cuándo lanzaste cada hechizo por última vez.
 
 El estado se construye recorriendo los eventos en orden (apply), y at(t) da
@@ -58,6 +58,7 @@ function createState({ fight, player, rotation }) {
   let mana = 1;
   let health = 1;
   let targetHealth = 1;
+  let level = null;                // null: el registro aún no lo ha dicho
 
   const timeline = (map, key) => {
     if (!map.has(key)) map.set(key, createTimeline());
@@ -73,6 +74,7 @@ function createState({ fight, player, rotation }) {
     if (a.unit === player.guid) {
       if (a.maxHp > 0) health = a.hp / a.maxHp;
       if (a.powerType === MANA && a.maxPower > 0) mana = a.power / a.maxPower;
+      if (a.level > 0) level = a.level;
     } else if (a.unit === boss && a.maxHp > 0) {
       targetHealth = a.hp / a.maxHp;
     }
@@ -102,6 +104,7 @@ function createState({ fight, player, rotation }) {
       manaPercent: () => 100 * mana,
       healthPercent: () => 100 * health,
       targetHealthPercent: () => 100 * targetHealth,
+      level: () => level,
       timeToDie: () => (fight.bossDeath ? fight.bossDeath - t : Infinity),
       ready: (key) => {
         const cd = rotation.spells.get(key).cooldown;

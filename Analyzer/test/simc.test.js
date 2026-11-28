@@ -52,6 +52,7 @@ test("condiciones con equivalente", () => {
   assert.deepEqual(whenOf("life_tap,if=mana.pct<20&health.pct>=50"), [{ manaBelow: 20, healthAbove: 50 }]);
   assert.deepEqual(whenOf("life_tap,if=!(mana.pct>20)"), [{ manaBelow: 20 }], "el no da la vuelta a la comparación");
   assert.deepEqual(whenOf("shadow_bolt,if=buff.nightfall.react"), [{ buff: "shadowTrance" }]);
+  assert.deepEqual(whenOf("corruption,if=level<30"), [{ levelBelow: 30 }]);
   assert.deepEqual(whenOf("shadow_bolt,if=buff.nightfall.down"), [{ noBuff: "shadowTrance" }]);
   assert.deepEqual(whenOf("shadow_bolt,if=20>mana.pct"), [{ manaBelow: 20 }], "número a la izquierda");
   assert.deepEqual(whenOf("curse_of_agony,if=remains<3&remains<5"), [{ remainsBelow: 3 }], "dos límites: el más estricto");

@@ -35,6 +35,13 @@
 //   "timeToDieAbove" / "timeToDieBelow": 10   segundos de vida que le
 //                              quedan al jefe (para no poner un DoT que no
 //                              llegaría a hacer daño)
+//   "levelBelow" / "levelAbove": 30   tu nivel (Inmolar deja de compensar
+//                              al 30; Wrack llega al 40)
+//
+// Sigue la guía de nivelación de Aflicción de Mobalytics para Forever
+// (noviembre de 2026): DoTs y Maldición de los Elementos, y de relleno
+// varita o Drenar vida, no Descarga de las Sombras. Wrack (nivel 40) falta:
+// cuando lo tengas, añádelo desde el editor con tu último registro.
 //
 // Hechizos ("spells"): nombre, IDs de todos sus rangos (el nombre cambia con
 // el idioma; el ID no), y si se quiere:
@@ -87,8 +94,8 @@
     { "cast": "siphonLife", "group": "debuffs", "when": { "remainsBelow": 1, "timeToDieAbove": 15 },
       "why": "Renueva Succionar vida en cuanto caiga." },
 
-    { "cast": "immolate", "group": "debuffs", "when": { "remainsBelow": 2, "timeToDieAbove": 8 },
-      "why": "Renueva Inmolar cuando le queden menos de 2 s (lo que tarda en lanzarse)." },
+    { "cast": "immolate", "group": "debuffs", "when": { "remainsBelow": 2, "timeToDieAbove": 8, "levelBelow": 30 },
+      "why": "Renueva Inmolar cuando le queden menos de 2 s (lo que tarda en lanzarse). Desde el nivel 30 ya no compensa." },
 
     { "cast": "lifeTap", "when": { "manaBelow": 15, "healthAbove": 50 },
       "why": "Con poco maná y vida de sobra, Transfusión de vida antes que quedarte a cero." },
@@ -96,14 +103,18 @@
     { "cast": "drainLife", "when": { "healthBelow": 40 },
       "why": "Con la vida baja, Drenar vida te cura mientras hace daño." },
 
-    { "cast": "drainSoul", "when": { "targetHealthBelow": 10 }, "off": true,
-      "why": "Con el jefe casi muerto, Drenar alma te da un fragmento de alma.",
-      "note": "Actívala si quieres guardar fragmentos de alma con el jefe casi muerto." },
+    { "cast": "drainSoul", "when": { "targetHealthBelow": 10 },
+      "why": "Con el jefe casi muerto, remata con Drenar alma: te da un fragmento de alma.",
+      "note": "Desactívala si no necesitas fragmentos de alma." },
 
-    { "cast": "shadowBolt", "when": { "manaAbove": 10 },
-      "why": "Con los DoTs puestos y maná, Descarga de las Sombras como relleno." },
+    { "cast": "shadowBolt", "when": { "manaAbove": 10 }, "off": true,
+      "why": "Con los DoTs puestos y maná, Descarga de las Sombras como relleno.",
+      "note": "La guía de Forever no usa Descarga de las Sombras de relleno: varita o Drenar vida (y Wrack desde el 40)." },
 
-    { "cast": "wand",
-      "why": "Sin maná para más, la varita." }
+    { "cast": "drainLife", "group": "relleno",
+      "why": "Con los DoTs puestos, de relleno Drenar vida o la varita." },
+
+    { "cast": "wand", "group": "relleno",
+      "why": "Con los DoTs puestos, de relleno la varita o Drenar vida: la varita no gasta maná." }
   ]
 }

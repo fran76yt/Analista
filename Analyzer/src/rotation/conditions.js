@@ -17,7 +17,9 @@ Así añadir una condición nueva es añadir una entrada aquí.
   type     qué valor lleva en el archivo, para validarlo ("number", "boolean"
            o "aura": la clave de una de las "auras" de la rotación)
   label    cómo se llama en el editor
-  unit     unidad del número ("s" o "%"), para el editor
+  unit     unidad del número ("s", "%" o ninguna), para el editor
+  initial  número con el que empieza en el editor al elegirla (si no se
+           pone, el de su unidad: ver tool/schema.js)
   phrase   cómo se lee en una frase; {spell} es el hechizo de la regla,
            {value} el número y {aura} el efecto. Las de "boolean" llevan
            además phraseFalse, para cuando valen false
@@ -89,6 +91,19 @@ const CONDITIONS = {
     type: "number", unit: "s", label: "Al jefe le quedan menos de",
     phrase: "al jefe le quedan menos de {value} s de vida",
     check: (st, rule, v) => st.timeToDie() < v,
+  },
+  // El nivel cambia qué conviene (Inmolar deja de merecer la pena a cierto
+  // nivel, un talento llega a otro). Si el registro no lo trae, la regla se
+  // da por buena: mejor pedir de más que callar un fallo.
+  levelBelow: {
+    type: "number", initial: 30, label: "Tu nivel es menor que",
+    phrase: "tu nivel es menor que {value}",
+    check: (st, rule, v) => st.level() === null || st.level() < v,
+  },
+  levelAbove: {
+    type: "number", initial: 30, label: "Tu nivel es mayor que",
+    phrase: "tu nivel es mayor que {value}",
+    check: (st, rule, v) => st.level() === null || st.level() > v,
   },
 };
 

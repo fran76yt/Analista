@@ -18,6 +18,7 @@ namespace Analista.App
         public string Key;
         public string Type;          // "number", "boolean" o "aura"
         public string Unit;          // "s", "%" o ""
+        public double Initial;       // con qué número empieza al elegirla
         public string Label;
         public string Phrase;
         public string PhraseFalse;
@@ -47,6 +48,7 @@ namespace Analista.App
                     Key = Json.Str(c, "key"),
                     Type = Json.Str(c, "type"),
                     Unit = Json.Str(c, "unit") ?? "",
+                    Initial = Json.Num(c, "initial") ?? 0,
                     Label = Json.Str(c, "label"),
                     Phrase = Json.Str(c, "phrase"),
                     PhraseFalse = Json.Str(c, "phraseFalse") ?? "",

@@ -148,6 +148,7 @@ El editor no tiene su propia forma de leer ni de comprobar las rotaciones: se lo
 | `refreshable` | le queda menos del 30 % de lo que dura |
 | `mana.pct<20`, `health.pct>50` | tu maná o tu vida |
 | `target.health.pct<25`, `target.time_to_die>10` | vida del jefe y lo que le queda |
+| `level<30` | tu nivel |
 | `buff.nightfall.up`, `buff.x.down` | tienes / no tienes el efecto |
 | `a` o `b` (con `\|`) | dos reglas seguidas del mismo hechizo |
 | `call_action_list`, `run_action_list` | se meten ahí las acciones de esa lista |
@@ -180,7 +181,7 @@ El editor guarda cada rotación siempre igual: una regla o un hechizo por línea
 }
 ```
 
-- **Condiciones** (`when`): `remainsBelow`, `remainsAbove`, `missing`, `buff`, `noBuff`, `manaBelow`, `manaAbove`, `healthBelow`, `healthAbove`, `targetHealthBelow`, `targetHealthAbove`, `timeToDieAbove` y `timeToDieBelow`. Están en [`rotation/conditions.js`](Analyzer/src/rotation/conditions.js), con su nombre y su frase para el editor; añadir una es añadir una entrada.
+- **Condiciones** (`when`): `remainsBelow`, `remainsAbove`, `missing`, `buff`, `noBuff`, `manaBelow`, `manaAbove`, `healthBelow`, `healthAbove`, `targetHealthBelow`, `targetHealthAbove`, `timeToDieAbove`, `timeToDieBelow`, `levelBelow` y `levelAbove` (tu nivel, del registro). Están en [`rotation/conditions.js`](Analyzer/src/rotation/conditions.js), con su nombre y su frase para el editor; añadir una es añadir una entrada.
 - **Grupos** (`group`): reglas que valen lo mismo entre sí. Si faltan dos DoTs, da igual cuál pongas primero.
 - **Desactivar:** `"off": true` deja la regla escrita pero sin usar. `"note"` es una nota para quien edita.
 - **Comentarios:** las líneas que empiezan por `//` no cuentan, pero el editor solo conserva los de la cabecera.
